@@ -12,7 +12,7 @@ class AttendanceReportController extends Controller
 {
     public function index(Request $request)
     {
-        $year  = (int) $request->input('year', now()->year);
+        $year = (int) $request->input('year', now()->year);
         $month = (int) $request->input('month', now()->month);
 
         $records = Attendance::with('user')
@@ -22,11 +22,11 @@ class AttendanceReportController extends Controller
 
         $summary = $records->groupBy('user_id')->map(function ($userRecords) {
             return [
-                'user'     => $userRecords->first()->user,
-                'present'  => $userRecords->where('status', 'present')->count(),
-                'absent'   => $userRecords->where('status', 'absent')->count(),
+                'user' => $userRecords->first()->user,
+                'present' => $userRecords->where('status', 'present')->count(),
+                'absent' => $userRecords->where('status', 'absent')->count(),
                 'half_day' => $userRecords->where('status', 'half_day')->count(),
-                'late'     => $userRecords->where('status', 'late')->count(),
+                'late' => $userRecords->where('status', 'late')->count(),
             ];
         });
 
@@ -35,7 +35,7 @@ class AttendanceReportController extends Controller
 
     public function export(Request $request)
     {
-        $year  = (int) $request->input('year', now()->year);
+        $year = (int) $request->input('year', now()->year);
         $month = (int) $request->input('month', now()->month);
 
         return Excel::download(
