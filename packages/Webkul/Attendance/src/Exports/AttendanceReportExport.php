@@ -9,9 +9,7 @@ use Webkul\Attendance\Models\Attendance;
 
 class AttendanceReportExport implements FromCollection, WithHeadings, WithMapping
 {
-    public function __construct(protected int $year, protected int $month)
-    {
-    }
+    public function __construct(protected int $year, protected int $month) {}
 
     public function collection()
     {
