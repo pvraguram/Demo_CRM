@@ -30,9 +30,9 @@ class CompanyHolidayController extends Controller
 
         return new JsonResponse([
             'data' => [
-                'id'                  => $holiday->id,
-                'date'                => $holiday->date->format('Y-m-d'),
-                'title'               => $holiday->title,
+                'id' => $holiday->id,
+                'date' => $holiday->date->format('Y-m-d'),
+                'title' => $holiday->title,
                 'is_recurring_yearly' => $holiday->is_recurring_yearly,
             ],
         ]);
@@ -41,14 +41,14 @@ class CompanyHolidayController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'date'                => 'required|date',
-            'title'               => 'required|string|max:255',
+            'date' => 'required|date',
+            'title' => 'required|string|max:255',
             'is_recurring_yearly' => 'boolean',
         ]);
 
         CompanyHoliday::create([
-            'date'                => $request->input('date'),
-            'title'               => $request->input('title'),
+            'date' => $request->input('date'),
+            'title' => $request->input('title'),
             'is_recurring_yearly' => $request->boolean('is_recurring_yearly'),
         ]);
 
@@ -60,16 +60,16 @@ class CompanyHolidayController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $request->validate([
-            'date'                => 'required|date',
-            'title'               => 'required|string|max:255',
+            'date' => 'required|date',
+            'title' => 'required|string|max:255',
             'is_recurring_yearly' => 'boolean',
         ]);
 
         $holiday = CompanyHoliday::findOrFail($id);
 
         $holiday->update([
-            'date'                => $request->input('date'),
-            'title'               => $request->input('title'),
+            'date' => $request->input('date'),
+            'title' => $request->input('title'),
             'is_recurring_yearly' => $request->boolean('is_recurring_yearly'),
         ]);
 
