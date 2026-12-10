@@ -30,7 +30,7 @@ class SendAttendanceReminders extends Command
         $usersToRemind = User::whereNotIn('id', $markedUserIds)->get();
 
         foreach ($usersToRemind as $user) {
-            $user->notify(new AttendanceReminderNotification());
+            $user->notify(new AttendanceReminderNotification);
         }
 
         $this->info("Reminders sent to {$usersToRemind->count()} employee(s).");
