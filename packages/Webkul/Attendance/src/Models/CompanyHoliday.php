@@ -16,7 +16,7 @@ class CompanyHoliday extends Model
     ];
 
     protected $casts = [
-        'date'                => 'date',
+        'date' => 'date',
         'is_recurring_yearly' => 'boolean',
     ];
 

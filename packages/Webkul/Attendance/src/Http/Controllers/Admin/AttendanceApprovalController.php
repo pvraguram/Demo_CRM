@@ -26,7 +26,7 @@ class AttendanceApprovalController extends Controller
 
         $attendance->update([
             'approval_status' => 'approved',
-            'approved_by'     => auth()->id(),
+            'approved_by' => auth()->id(),
         ]);
 
         return new JsonResponse([
@@ -44,7 +44,7 @@ class AttendanceApprovalController extends Controller
 
         $attendance->update([
             'approval_status' => 'rejected',
-            'approved_by'     => auth()->id(),
+            'approved_by' => auth()->id(),
             'approval_reason' => $request->input('reason'),
         ]);
 
@@ -67,9 +67,9 @@ class AttendanceApprovalController extends Controller
         $attendance = Attendance::findOrFail($id);
 
         $attendance->update([
-            'status'          => $request->input('status'),
+            'status' => $request->input('status'),
             'approval_status' => 'approved',
-            'approved_by'     => auth()->id(),
+            'approved_by' => auth()->id(),
             'approval_reason' => $request->input('reason'),
         ]);
 
