@@ -35,40 +35,40 @@ class AttendanceApprovalDataGrid extends DataGrid
     public function prepareColumns(): void
     {
         $this->addColumn([
-            'index'      => 'employee_name',
-            'label'      => trans('attendance::app.admin.approvals.index.datagrid.employee'),
-            'type'       => 'string',
+            'index' => 'employee_name',
+            'label' => trans('attendance::app.admin.approvals.index.datagrid.employee'),
+            'type' => 'string',
             'searchable' => true,
-            'sortable'   => true,
-        ]);
-
-        $this->addColumn([
-            'index'    => 'date',
-            'label'    => trans('attendance::app.admin.approvals.index.datagrid.date'),
-            'type'     => 'date',
             'sortable' => true,
         ]);
 
         $this->addColumn([
-            'index'    => 'check_in_time',
-            'label'    => trans('attendance::app.admin.approvals.index.datagrid.check-in'),
-            'type'     => 'string',
+            'index' => 'date',
+            'label' => trans('attendance::app.admin.approvals.index.datagrid.date'),
+            'type' => 'date',
             'sortable' => true,
         ]);
 
         $this->addColumn([
-            'index'    => 'check_out_time',
-            'label'    => trans('attendance::app.admin.approvals.index.datagrid.check-out'),
-            'type'     => 'string',
+            'index' => 'check_in_time',
+            'label' => trans('attendance::app.admin.approvals.index.datagrid.check-in'),
+            'type' => 'string',
             'sortable' => true,
         ]);
 
         $this->addColumn([
-            'index'      => 'status',
-            'label'      => trans('attendance::app.admin.approvals.index.datagrid.status'),
-            'type'       => 'string',
+            'index' => 'check_out_time',
+            'label' => trans('attendance::app.admin.approvals.index.datagrid.check-out'),
+            'type' => 'string',
+            'sortable' => true,
+        ]);
+
+        $this->addColumn([
+            'index' => 'status',
+            'label' => trans('attendance::app.admin.approvals.index.datagrid.status'),
+            'type' => 'string',
             'filterable' => true,
-            'sortable'   => true,
+            'sortable' => true,
         ]);
     }
 
@@ -76,11 +76,11 @@ class AttendanceApprovalDataGrid extends DataGrid
     {
         if (bouncer()->hasPermission('attendance.approvals.edit')) {
             $this->addAction([
-                'index'  => 'approve',
-                'icon'   => 'icon-success',
-                'title'  => trans('attendance::app.admin.approvals.index.datagrid.approve'),
+                'index' => 'approve',
+                'icon' => 'icon-success',
+                'title' => trans('attendance::app.admin.approvals.index.datagrid.approve'),
                 'method' => 'POST',
-                'url'    => fn ($row) => route('admin.attendance.approvals.approve', $row->id),
+                'url' => fn ($row) => route('admin.attendance.approvals.approve', $row->id),
             ]);
 
             // NOTE: Reject needs a mandatory text reason, which a plain
