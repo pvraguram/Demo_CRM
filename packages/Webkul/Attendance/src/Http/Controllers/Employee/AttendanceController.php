@@ -33,9 +33,9 @@ class AttendanceController extends Controller
             ->get();
 
         return view('attendance::employee.index', [
-            'isHoliday'        => $isHoliday,
-            'isWeekend'        => $isWeekend,
-            'todayAttendance'  => $todayAttendance,
+            'isHoliday' => $isHoliday,
+            'isWeekend' => $isWeekend,
+            'todayAttendance' => $todayAttendance,
             'monthAttendances' => $monthAttendances,
         ]);
     }
@@ -62,22 +62,22 @@ class AttendanceController extends Controller
 
         $now = Carbon::now();
 
-        $cutoff     = AttendanceSetting::get('late_cutoff_time', '09:30:00');
+        $cutoff = AttendanceSetting::get('late_cutoff_time', '09:30:00');
         $cutoffTime = Carbon::createFromTimeString($cutoff);
-        $isLate     = $now->format('H:i:s') > $cutoffTime->format('H:i:s');
+        $isLate = $now->format('H:i:s') > $cutoffTime->format('H:i:s');
 
         // The DB-level unique(user_id, date) constraint is the real safety
         // net here — if two requests race, only one insert will succeed.
         Attendance::create([
-            'user_id'         => Auth::id(),
-            'date'            => $today,
-            'check_in_time'   => $now,
-            'status'          => $isLate ? 'late' : 'present',
-            'is_late'         => $isLate,
+            'user_id' => Auth::id(),
+            'date' => $today,
+            'check_in_time' => $now,
+            'status' => $isLate ? 'late' : 'present',
+            'is_late' => $isLate,
             'approval_status' => 'pending',
         ]);
 
-        return back()->with('success', 'Checked in successfully at ' . $now->format('h:i A') . '.');
+        return back()->with('success', 'Checked in successfully at '.$now->format('h:i A').'.');
     }
 
     /**
@@ -111,6 +111,6 @@ class AttendanceController extends Controller
 
         $attendance->save();
 
-        return back()->with('success', 'Checked out successfully at ' . $attendance->check_out_time->format('h:i A') . '.');
+        return back()->with('success', 'Checked out successfully at '.$attendance->check_out_time->format('h:i A').'.');
     }
 }
