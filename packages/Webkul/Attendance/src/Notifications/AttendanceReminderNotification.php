@@ -17,9 +17,9 @@ class AttendanceReminderNotification extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject('Reminder: Mark Your Attendance Today')
-            ->greeting('Hi ' . $notifiable->name . ',')
+            ->greeting('Hi '.$notifiable->name.',')
             ->line('We noticed you have not marked your attendance for today yet.')
             ->line('Please log in to the CRM and check in as soon as possible.')
             ->action('Mark Attendance', url('/attendance'))

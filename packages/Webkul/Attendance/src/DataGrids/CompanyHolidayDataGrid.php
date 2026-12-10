@@ -26,25 +26,25 @@ class CompanyHolidayDataGrid extends DataGrid
     public function prepareColumns(): void
     {
         $this->addColumn([
-            'index'    => 'date',
-            'label'    => trans('attendance::app.admin.holidays.index.datagrid.date'),
-            'type'     => 'date',
+            'index' => 'date',
+            'label' => trans('attendance::app.admin.holidays.index.datagrid.date'),
+            'type' => 'date',
             'sortable' => true,
         ]);
 
         $this->addColumn([
-            'index'      => 'title',
-            'label'      => trans('attendance::app.admin.holidays.index.datagrid.title'),
-            'type'       => 'string',
+            'index' => 'title',
+            'label' => trans('attendance::app.admin.holidays.index.datagrid.title'),
+            'type' => 'string',
             'searchable' => true,
             'filterable' => true,
-            'sortable'   => true,
+            'sortable' => true,
         ]);
 
         $this->addColumn([
-            'index'    => 'is_recurring_yearly',
-            'label'    => trans('attendance::app.admin.holidays.index.datagrid.recurring'),
-            'type'     => 'boolean',
+            'index' => 'is_recurring_yearly',
+            'label' => trans('attendance::app.admin.holidays.index.datagrid.recurring'),
+            'type' => 'boolean',
             'sortable' => true,
         ]);
     }
@@ -53,21 +53,21 @@ class CompanyHolidayDataGrid extends DataGrid
     {
         if (bouncer()->hasPermission('attendance.holidays.edit')) {
             $this->addAction([
-                'index'  => 'edit',
-                'icon'   => 'icon-edit',
-                'title'  => trans('attendance::app.admin.holidays.index.datagrid.edit'),
+                'index' => 'edit',
+                'icon' => 'icon-edit',
+                'title' => trans('attendance::app.admin.holidays.index.datagrid.edit'),
                 'method' => 'GET',
-                'url'    => fn ($row) => route('admin.attendance.holidays.edit', $row->id),
+                'url' => fn ($row) => route('admin.attendance.holidays.edit', $row->id),
             ]);
         }
 
         if (bouncer()->hasPermission('attendance.holidays.delete')) {
             $this->addAction([
-                'index'  => 'delete',
-                'icon'   => 'icon-delete',
-                'title'  => trans('attendance::app.admin.holidays.index.datagrid.delete'),
+                'index' => 'delete',
+                'icon' => 'icon-delete',
+                'title' => trans('attendance::app.admin.holidays.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url'    => fn ($row) => route('admin.attendance.holidays.destroy', $row->id),
+                'url' => fn ($row) => route('admin.attendance.holidays.destroy', $row->id),
             ]);
         }
     }
