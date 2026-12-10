@@ -1,0 +1,21 @@
+{
+    "name": "webkul/attendance",
+    "description": "Attendance module for Krayin CRM — check-in/check-out, admin approval, holiday calendar, reminders, and Excel reports.",
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Attendance\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\Attendance\\Providers\\AttendanceServiceProvider"
+            ]
+        }
+    }
+}

@@ -7,6 +7,7 @@ use Prettus\Repository\Providers\RepositoryServiceProvider;
 use Webkul\Activity\Providers\ActivityServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
+use Webkul\Attendance\Providers\AttendanceServiceProvider;
 use Webkul\Automation\Providers\WorkflowServiceProvider;
 use Webkul\Contact\Providers\ContactServiceProvider;
 use Webkul\Core\Providers\CoreServiceProvider;
@@ -44,6 +45,7 @@ return [
     ActivityServiceProvider::class,
     AdminServiceProvider::class,
     AttributeServiceProvider::class,
+    AttendanceServiceProvider::class,
     WorkflowServiceProvider::class,
     ContactServiceProvider::class,
     CoreServiceProvider::class,
