@@ -79,9 +79,13 @@
                                         @foreach ($menuItem->getChildren() as $subMenuItem)
                                             <a
                                                 href="{{ $subMenuItem->getUrl() }}"
-                                                class="submenu-link block whitespace-nowrap p-2 pl-10 text-sm transition-colors duration-200"
+                                                class="submenu-link flex items-center gap-2.5 whitespace-nowrap p-2 pl-8 text-sm transition-colors duration-200"
                                                 :class="{ 'text-brandColor font-medium bg-gray-100 dark:bg-gray-800': '{{ $subMenuItem->isActive() }}' === '1', 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800': '{{ $subMenuItem->isActive() }}' !== '1' }">
-                                                {{ $subMenuItem->getName() }}
+                                                @if ($subMenuItem->getIcon())
+                                                    <span class="{{ $subMenuItem->getIcon() }} text-base"></span>
+                                                @endif
+
+                                                <span>{{ $subMenuItem->getName() }}</span>
                                             </a>
                                         @endforeach
                                     </div>

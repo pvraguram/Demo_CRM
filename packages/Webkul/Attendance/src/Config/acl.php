@@ -7,6 +7,11 @@ return [
         'route' => 'attendance.index',
         'sort' => 1,
     ], [
+        'key' => 'attendance.my',
+        'name' => 'attendance::app.acl.my-attendance',
+        'route' => 'attendance.index',
+        'sort' => 0,
+    ], [
         'key' => 'attendance.approvals',
         'name' => 'attendance::app.acl.approvals',
         'route' => 'admin.attendance.approvals.index',

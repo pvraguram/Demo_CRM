@@ -4,6 +4,12 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
+* [feature] Added a standalone Meta Ads integration package (`packages/Webkul/MetaAds`) with signed `leadgen` webhooks, Graph API backfill sync, form field mapping, overnight lead queuing, and attendance-aware round-robin routing.
+
+* [enhancement] Replaced user-facing Krayin branding with CRM across logos, authentication pages, footer defaults, and the Help & Resources page.
+
+* [enhancement] Upgraded the desktop sidebar hover flyouts for Mail, Contacts, and Attendance with direct hover opening, submenu icons, live count badges, and a My Attendance submenu link.
+
 * [fixed] Fixed attendance foreign keys using a different integer size than Krayin user IDs.
 
 * [fixed] Fixed the attendance pages using the Krayin admin layout, admin middleware, and sidebar menu.

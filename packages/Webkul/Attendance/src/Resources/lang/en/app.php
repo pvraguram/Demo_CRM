@@ -4,6 +4,7 @@ return [
     'menu' => [
         'title' => 'Attendance',
         'title-info' => 'Track employee check-ins and approvals',
+        'my-attendance' => 'My Attendance',
         'approvals' => 'Approvals',
         'holidays' => 'Holidays',
         'reports' => 'Reports',
@@ -12,6 +13,7 @@ return [
 
     'acl' => [
         'title' => 'Attendance',
+        'my-attendance' => 'My Attendance',
         'approvals' => 'Approvals',
         'approvals-edit' => 'Approve / Reject',
         'holidays' => 'Holidays',

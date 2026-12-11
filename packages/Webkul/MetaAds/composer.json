@@ -1,0 +1,11 @@
+{
+    "name": "webkul/laravel-meta-ads",
+    "description": "Meta Lead Ads integration for CRM with webhook ingestion, Graph API sync, and attendance-aware round-robin routing.",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Webkul\\MetaAds\\": "src/"
+        }
+    }
+}

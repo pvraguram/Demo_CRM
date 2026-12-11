@@ -35,7 +35,7 @@
 
             <a
                 href="{{ $support['contact_url'] }}"
-                target="_blank"
+                @if (! str_starts_with($support['contact_url'], '#')) target="_blank" @endif
                 class="primary-button"
             >
                 @lang('admin::app.help.index.contact-us')
@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            <a href="{{ $support['contact_url'] }}" target="_blank" class="shrink-0 rounded-lg bg-white px-6 py-3 font-semibold text-brandColor transition-opacity hover:opacity-90">
+            <a href="{{ $support['contact_url'] }}" @if (! str_starts_with($support['contact_url'], '#')) target="_blank" @endif class="shrink-0 rounded-lg bg-white px-6 py-3 font-semibold text-brandColor transition-opacity hover:opacity-90">
                 @lang('admin::app.help.index.contact-us')
             </a>
         </div>
@@ -111,7 +111,7 @@
                     <div>
                         <p class="mb-2 text-lg font-semibold text-gray-800 dark:text-white">@lang($card['title'])</p>
                         <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">@lang($card['description'])</p>
-                        <a href="{{ $card['url'] }}" target="_blank" class="text-sm font-semibold text-brandColor hover:underline">
+                        <a href="{{ $card['url'] }}" @if (! str_starts_with($card['url'], '#')) target="_blank" @endif class="text-sm font-semibold text-brandColor hover:underline">
                             @lang($card['link_label'])
                         </a>
                     </div>

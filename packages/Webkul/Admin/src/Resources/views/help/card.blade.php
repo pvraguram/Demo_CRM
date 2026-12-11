@@ -1,6 +1,6 @@
 <a
     href="{{ $card['url'] }}"
-    target="_blank"
+    @if (! str_starts_with($card['url'], '#')) target="_blank" @endif
     class="group flex flex-col rounded-xl border border-gray-200 bg-white p-5 transition-all hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
 >
     <div class="mb-5 flex items-start justify-between">

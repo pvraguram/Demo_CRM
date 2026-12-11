@@ -40,6 +40,7 @@ return [
     [
         'key' => 'mail',
         'name' => 'admin::app.layouts.mail.title',
+        'info' => 'admin::app.layouts.mail.info',
         'route' => 'admin.mail.index',
         'params' => ['route' => 'inbox'],
         'sort' => 4,
@@ -50,35 +51,35 @@ return [
         'route' => 'admin.mail.index',
         'params' => ['route' => 'inbox'],
         'sort' => 2,
-        'icon-class' => '',
+        'icon-class' => 'icon-mail',
     ], [
         'key' => 'mail.draft',
         'name' => 'admin::app.layouts.mail.draft',
         'route' => 'admin.mail.index',
         'params' => ['route' => 'draft'],
         'sort' => 3,
-        'icon-class' => '',
+        'icon-class' => 'icon-note',
     ], [
         'key' => 'mail.outbox',
         'name' => 'admin::app.layouts.mail.outbox',
         'route' => 'admin.mail.index',
         'params' => ['route' => 'outbox'],
         'sort' => 4,
-        'icon-class' => '',
+        'icon-class' => 'icon-forward',
     ], [
         'key' => 'mail.sent',
         'name' => 'admin::app.layouts.mail.sent',
         'route' => 'admin.mail.index',
         'params' => ['route' => 'sent'],
         'sort' => 4,
-        'icon-class' => '',
+        'icon-class' => 'icon-sent',
     ], [
         'key' => 'mail.trash',
         'name' => 'admin::app.layouts.mail.trash',
         'route' => 'admin.mail.index',
         'params' => ['route' => 'trash'],
         'sort' => 5,
-        'icon-class' => '',
+        'icon-class' => 'icon-delete',
     ],
 
     /**
@@ -106,13 +107,13 @@ return [
         'name' => 'admin::app.layouts.persons',
         'route' => 'admin.contacts.persons.index',
         'sort' => 1,
-        'icon-class' => '',
+        'icon-class' => 'icon-user',
     ], [
         'key' => 'contacts.organizations',
         'name' => 'admin::app.layouts.organizations',
         'route' => 'admin.contacts.organizations.index',
         'sort' => 2,
-        'icon-class' => '',
+        'icon-class' => 'icon-organization',
     ],
 
     /**
@@ -133,7 +134,7 @@ return [
         'key' => 'settings',
         'name' => 'admin::app.layouts.settings',
         'route' => 'admin.settings.index',
-        'sort' => 8,
+        'sort' => 9,
         'icon-class' => 'icon-setting',
     ], [
         'key' => 'settings.user',
@@ -284,7 +285,7 @@ return [
         'key' => 'configuration',
         'name' => 'admin::app.layouts.configuration',
         'route' => 'admin.configuration.index',
-        'sort' => 9,
+        'sort' => 10,
         'icon-class' => 'icon-configuration',
     ],
 
@@ -295,7 +296,7 @@ return [
         'key' => 'help',
         'name' => 'admin::app.layouts.help',
         'route' => 'admin.help.index',
-        'sort' => 10,
+        'sort' => 11,
         'icon-class' => 'icon-help',
     ],
 ];

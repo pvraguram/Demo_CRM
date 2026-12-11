@@ -19,6 +19,7 @@ use Webkul\GoogleContact\Providers\GoogleContactServiceProvider;
 use Webkul\Installer\Providers\InstallerServiceProvider;
 use Webkul\Lead\Providers\LeadServiceProvider;
 use Webkul\Marketing\Providers\MarketingServiceProvider;
+use Webkul\MetaAds\Providers\MetaAdsServiceProvider;
 use Webkul\Product\Providers\ProductServiceProvider;
 use Webkul\Quote\Providers\QuoteServiceProvider;
 use Webkul\Tag\Providers\TagServiceProvider;
@@ -55,6 +56,7 @@ return [
     EmailServiceProvider::class,
     GoogleContactServiceProvider::class,
     MarketingServiceProvider::class,
+    MetaAdsServiceProvider::class,
     InstallerServiceProvider::class,
     LeadServiceProvider::class,
     ProductServiceProvider::class,

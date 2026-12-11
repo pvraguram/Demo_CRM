@@ -18,12 +18,21 @@ window.app = createApp({
 
             hoveringMenu: '',
 
+            hoverCloseTimer: null,
+
+            flyoutTop: 64,
+
+            flyoutLeft: 200,
+
+            flyoutSide: 'left',
+
             lastScrollY: 0,
         };
     },
 
     created() {
         window.addEventListener('click', this.handleFocusOut);
+        window.addEventListener('keydown', this.handleEscapeKey);
         this.lastScrollY = Math.max((window.scrollY ?? window.pageYOffset ?? 0), 0);
         document.body.classList.remove('is-scrolling-down');
         window.addEventListener('scroll', this.handleScrollDirection, { passive: true });
@@ -34,13 +43,17 @@ window.app = createApp({
 
     beforeDestroy() {
         window.removeEventListener('click', this.handleFocusOut);
+        window.removeEventListener('keydown', this.handleEscapeKey);
         window.removeEventListener('scroll', this.handleScrollDirection);
+        this.cancelCloseSidebarMenu();
         document.body.classList.remove('is-scrolling-down');
     },
 
     beforeUnmount() {
         window.removeEventListener('click', this.handleFocusOut);
+        window.removeEventListener('keydown', this.handleEscapeKey);
         window.removeEventListener('scroll', this.handleScrollDirection);
+        this.cancelCloseSidebarMenu();
         document.body.classList.remove('is-scrolling-down');
     },
 
@@ -62,6 +75,81 @@ window.app = createApp({
             }, 100);
         },
 
+        openSidebarMenu(key, event) {
+            this.cancelCloseSidebarMenu();
+            this.hoveringMenu = key;
+            this.isMenuActive = true;
+            this.positionSidebarFlyout(event);
+        },
+
+        toggleSidebarMenu(key, event) {
+            if (this.hoveringMenu === key && this.isMenuActive) {
+                this.closeSidebarMenu();
+
+                return;
+            }
+
+            this.openSidebarMenu(key, event);
+        },
+
+        cancelCloseSidebarMenu() {
+            if (this.hoverCloseTimer) {
+                clearTimeout(this.hoverCloseTimer);
+                this.hoverCloseTimer = null;
+            }
+        },
+
+        scheduleCloseSidebarMenu() {
+            this.cancelCloseSidebarMenu();
+            this.hoverCloseTimer = setTimeout(() => {
+                this.closeSidebarMenu();
+            }, 140);
+        },
+
+        closeSidebarMenu() {
+            this.cancelCloseSidebarMenu();
+            this.hoveringMenu = '';
+            this.isMenuActive = false;
+        },
+
+        positionSidebarFlyout(event) {
+            const sidebar = this.$refs.sidebar;
+            const trigger = event?.currentTarget;
+
+            if (! sidebar || ! trigger) {
+                return;
+            }
+
+            const sidebarRect = sidebar.getBoundingClientRect();
+            const itemRect = trigger.getBoundingClientRect();
+            const isRtl = document.documentElement.dir === 'rtl';
+
+            this.flyoutSide = isRtl ? 'right' : 'left';
+            this.flyoutLeft = Math.round(isRtl ? (window.innerWidth - sidebarRect.left) : sidebarRect.right);
+
+            const desiredTop = Math.max(66, Math.round(itemRect.top));
+            this.flyoutTop = desiredTop;
+
+            this.$nextTick(() => {
+                const flyout = sidebar.querySelector(`[data-flyout-key="${this.hoveringMenu}"]`);
+
+                if (! flyout) {
+                    return;
+                }
+
+                const flyoutRect = flyout.getBoundingClientRect();
+                const maxTop = Math.max(66, window.innerHeight - Math.ceil(flyoutRect.height) - 16);
+
+                this.flyoutTop = Math.min(desiredTop, maxTop);
+            });
+        },
+
+        handleEscapeKey(event) {
+            if (event.key === 'Escape') {
+                this.closeSidebarMenu();
+            }
+        },
+
         /**
          * Closes an open submenu flyout when the click lands outside the
          * sidebar. The sidebar width itself is owned solely by the collapse
@@ -74,7 +162,7 @@ window.app = createApp({
                 sidebar &&
                 !sidebar.contains(event.target)
             ) {
-                this.isMenuActive = false;
+                this.closeSidebarMenu();
             }
         },
 

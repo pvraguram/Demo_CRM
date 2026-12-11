@@ -1,6 +1,6 @@
 <?php
 
-it('shows the help page to an authenticated admin', function () {
+it('shows the help page to an authenticated admin without krayin branding', function () {
     $admin = getDefaultAdmin();
 
     $response = test()->actingAs($admin)
@@ -22,5 +22,7 @@ it('shows the help page to an authenticated admin', function () {
         $response->assertSee($translation, false);
     }
 
-    $response->assertSee('krayincrm.com/cloud-hosting', false);
+    $response
+        ->assertSee('crm/cloud-hosting', false)
+        ->assertDontSee('krayin', false);
 });
