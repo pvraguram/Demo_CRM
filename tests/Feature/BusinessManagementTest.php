@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Business\Models\Business;
+use Webkul\Business\Models\BusinessLead;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
@@ -130,4 +131,93 @@ it('requires the business management permission for reads and writes', function 
     $staff->unsetRelation('role');
 
     $this->get(route('admin.settings.businesses.index'))->assertOk();
+});
+
+it('sets up a company and its first business without duplicating either', function () {
+    $this->actingAs(getDefaultAdmin(), 'user')
+        ->get(route('admin.settings.company.edit'))->assertOk()->assertSeeText('First business name');
+
+    $data = ['name' => 'Sample Company', 'timezone' => 'Asia/Kolkata', 'first_business' => 'Retail'];
+    $this->put(route('admin.settings.company.update'), $data)->assertRedirect(route('admin.business_workspace.index'));
+    $this->put(route('admin.settings.company.update'), $data)->assertRedirect(route('admin.business_workspace.index'));
+
+    $this->assertDatabaseHas('company_profiles', ['id' => 1, 'name' => 'Sample Company', 'timezone' => 'Asia/Kolkata']);
+    expect(Business::count())->toBe(1);
+    $this->get(route('admin.business_workspace.index'))->assertOk()->assertSeeText('Sample Company')->assertSeeText('Retail');
+});
+
+it('scopes the business switcher, lead board, searches and writes to each staff membership', function () {
+    $admin = getDefaultAdmin();
+    $role = Role::create([
+        'name' => 'Workspace staff',
+        'permission_type' => 'custom',
+        'permissions' => ['business_workspace'],
+    ]);
+    $staff = collect(['west', 'east'])->map(fn ($name) => User::create([
+        'name' => $name,
+        'email' => $name.'@example.test',
+        'role_id' => $role->id,
+        'status' => true,
+        'view_permission' => 'global',
+    ]));
+    $west = Business::create(['name' => 'West Business']);
+    $east = Business::create(['name' => 'East Business']);
+    $west->users()->attach($staff[0]);
+    $east->users()->attach($staff[1]);
+
+    $this->actingAs($staff[1], 'user')->post(route('admin.business_workspace.leads.store', $east->id), [
+        'title' => 'East inquiry',
+        'stage' => 'new',
+    ])->assertRedirect();
+    $eastLead = BusinessLead::where('business_id', $east->id)->sole();
+
+    $this->actingAs($staff[0], 'user')->get(route('admin.business_workspace.index'))
+        ->assertOk()->assertSeeText('West Business')->assertDontSeeText('East Business');
+    $this->get(route('admin.business_workspace.board', $east->id))->assertNotFound();
+    $this->get(route('admin.business_workspace.leads.show', [$east->id, $eastLead->id]))->assertNotFound();
+    $this->get(route('admin.business_workspace.leads.show', [$west->id, $eastLead->id]))->assertNotFound();
+    $this->put(route('admin.business_workspace.leads.update', [$west->id, $eastLead->id]), [
+        'title' => 'Edited',
+        'stage' => 'lost',
+    ])->assertNotFound();
+    $this->post(route('admin.business_workspace.leads.store', $east->id), [
+        'title' => 'Wrong business',
+        'stage' => 'new',
+    ])->assertNotFound();
+
+    $this->post(route('admin.business_workspace.leads.store', $west->id), [
+        'title' => 'West inquiry',
+        'stage' => 'new',
+        'business_id' => $east->id,
+        'user_id' => $staff[1]->id,
+    ])->assertRedirect();
+    $westLead = BusinessLead::where('business_id', $west->id)->sole();
+    expect($westLead->user_id)->toBe($staff[0]->id);
+
+    $this->put(route('admin.business_workspace.leads.update', [$west->id, $westLead->id]), [
+        'title' => 'West inquiry',
+        'stage' => 'contacted',
+        'notes' => 'Call tomorrow',
+    ])->assertRedirect(route('admin.business_workspace.leads.show', [$west->id, $westLead->id]));
+    $this->assertDatabaseHas('business_leads', ['id' => $westLead->id, 'stage' => 'contacted', 'notes' => 'Call tomorrow']);
+    $this->get(route('admin.business_workspace.board', [$west->id, 'q' => 'inquiry']))
+        ->assertOk()->assertSeeText('West inquiry')->assertDontSeeText('East inquiry');
+    $this->get(route('admin.business_workspace.board', [$west->id, 'q' => 'East inquiry']))
+        ->assertOk()->assertDontSeeText('East inquiry')->assertDontSeeText('West inquiry');
+
+    $this->actingAs($admin, 'user')->get(route('admin.business_workspace.index'))
+        ->assertOk()->assertSeeText('West Business')->assertSeeText('East Business');
+    $this->get(route('admin.business_workspace.leads.show', [$east->id, $eastLead->id]))
+        ->assertOk()->assertSee('East inquiry');
+    $this->get(route('admin.business_workspace.leads.show', [$west->id, $westLead->id]))
+        ->assertOk()->assertSee('Call tomorrow');
+
+    $this->post(route('admin.settings.businesses.archive', $west->id))->assertRedirect();
+    $this->get(route('admin.business_workspace.board', $west->id))->assertNotFound();
+    $this->post(route('admin.settings.businesses.restore', $west->id))->assertRedirect();
+    $this->get(route('admin.business_workspace.board', $west->id))->assertOk()->assertSeeText('West inquiry');
+
+    $this->actingAs($staff[0], 'user');
+    $west->users()->detach($staff[0]);
+    $this->get(route('admin.business_workspace.board', $west->id))->assertNotFound();
 });

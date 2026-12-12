@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Webkul\Business\Services\CompanySetup;
 use Webkul\Core\Providers\CoreServiceProvider;
 use Webkul\Installer\Database\Seeders\DatabaseSeeder as KrayinDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
@@ -360,19 +361,35 @@ class Installer extends Command
             }
         );
 
+        $companyName = text(
+            label: 'Enter the company name',
+            required: true,
+            validate: fn (string $value) => mb_strlen($value) > 120 ? 'Use at most 120 characters.' : null
+        );
+        $businessName = text(
+            label: 'Enter the first business name',
+            default: $companyName,
+            required: true,
+            validate: fn (string $value) => mb_strlen($value) > 120 ? 'Use at most 120 characters.' : null
+        );
+
         $password = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 10]);
 
         try {
-            DB::table('users')->updateOrInsert(
-                ['id' => 1],
-                [
-                    'name' => $adminName,
-                    'email' => $adminEmail,
-                    'password' => $password,
-                    'role_id' => 1,
-                    'status' => 1,
-                ]
-            );
+            DB::transaction(function () use ($adminName, $adminEmail, $password, $companyName, $businessName) {
+                DB::table('users')->updateOrInsert(
+                    ['id' => 1],
+                    [
+                        'name' => $adminName,
+                        'email' => $adminEmail,
+                        'password' => $password,
+                        'role_id' => 1,
+                        'status' => 1,
+                    ]
+                );
+
+                app(CompanySetup::class)->save($companyName, config('app.timezone'), $businessName);
+            });
 
             $filePath = storage_path('installed');
 

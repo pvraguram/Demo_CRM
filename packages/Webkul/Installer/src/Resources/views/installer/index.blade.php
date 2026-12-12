@@ -916,6 +916,24 @@
                                     <x-installer::form.control-group.error control-name="admin" />
                                 </x-installer::form.control-group>
 
+                                @foreach (['company_name' => 'name', 'business_name' => 'first-business'] as $field => $label)
+                                    <x-installer::form.control-group class="mb-2.5">
+                                        <x-installer::form.control-group.label class="required">
+                                            @lang('business::app.company.'.$label)
+                                        </x-installer::form.control-group.label>
+
+                                        <x-installer::form.control-group.control
+                                            type="text"
+                                            :name="$field"
+                                            :label="trans('business::app.company.'.$label)"
+                                            rules="required|max:120"
+                                            maxlength="120"
+                                        />
+
+                                        <x-installer::form.control-group.error :control-name="$field" />
+                                    </x-installer::form.control-group>
+                                @endforeach
+
                                 <!-- Email -->
                                 <x-installer::form.control-group class="mb-2.5">
                                     <x-installer::form.control-group.label class="required">

@@ -6,6 +6,13 @@
 
         <p class="text-sm text-gray-700 dark:text-gray-300">{{ trans('business::app.setup-note') }}</p>
 
+        @if (auth()->guard('user')->user()->role->permission_type === 'all')
+            <div class="flex flex-wrap gap-2">
+                <a class="secondary-button" href="{{ route('admin.settings.company.edit') }}">@lang('business::app.company.title')</a>
+                <a class="secondary-button" href="{{ route('admin.business_workspace.index') }}">@lang('business::app.workspace.title')</a>
+            </div>
+        @endif
+
         <form v-pre method="POST" action="{{ route('admin.settings.businesses.store') }}" class="flex flex-wrap items-end gap-3">
             @csrf
             <div>

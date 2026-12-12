@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
+* [feature] Added company onboarding and a business workspace with membership-scoped lead boards, search, and follow-up.
+
 * [feature] Added business settings for creating, renaming, archiving, and restoring businesses and assigning staff.
 
 * [feature] Added a standalone Meta Ads integration package (`packages/Webkul/MetaAds`) with signed `leadgen` webhooks, Graph API backfill sync, form field mapping, overnight lead queuing, and attendance-aware round-robin routing.

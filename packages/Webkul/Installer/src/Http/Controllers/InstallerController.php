@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Webkul\Business\Services\CompanySetup;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
@@ -113,24 +114,34 @@ class InstallerController extends Controller
     /**
      * Admin Configuration Setup.
      */
-    public function adminConfigSetup(): bool
+    public function adminConfigSetup(Request $request, CompanySetup $company): bool
     {
         $this->abortIfInstalled();
 
-        $password = password_hash(request()->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
+        $details = $request->validate([
+            'company_name' => ['required_with:business_name', 'nullable', 'string', 'max:120'],
+            'business_name' => ['required_with:company_name', 'nullable', 'string', 'max:120'],
+        ]);
+
+        $password = password_hash($request->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
 
         try {
-            DB::table('users')->updateOrInsert(
-                [
-                    'id' => self::USER_ID,
-                ], [
-                    'name' => request()->input('admin'),
-                    'email' => request()->input('email'),
-                    'password' => $password,
-                    'role_id' => 1,
-                    'status' => 1,
-                ]
-            );
+            DB::transaction(function () use ($request, $password, $details, $company) {
+                DB::table('users')->updateOrInsert(
+                    ['id' => self::USER_ID],
+                    [
+                        'name' => $request->input('admin'),
+                        'email' => $request->input('email'),
+                        'password' => $password,
+                        'role_id' => 1,
+                        'status' => 1,
+                    ]
+                );
+
+                if (! empty($details['company_name'])) {
+                    $company->save($details['company_name'], config('app.timezone'), $details['business_name']);
+                }
+            });
 
             $this->smtpConfigSetup();
 
