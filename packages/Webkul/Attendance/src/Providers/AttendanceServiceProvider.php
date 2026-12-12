@@ -3,8 +3,10 @@
 namespace Webkul\Attendance\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Attendance\Console\Commands\SendAttendanceReminders;
+use Webkul\Attendance\Models\AttendanceSetting;
 
 class AttendanceServiceProvider extends ServiceProvider
 {
@@ -37,12 +39,11 @@ class AttendanceServiceProvider extends ServiceProvider
                 SendAttendanceReminders::class,
             ]);
 
-            // Schedules the reminder to run daily. Requires your server's
-            // cron to call Laravel's scheduler every minute:
-            //   * * * * * php /path-to-your-project/artisan schedule:run >> /dev/null 2>&1
-            $this->app->booted(function () {
-                $schedule = $this->app->make(Schedule::class);
-                $schedule->command('attendance:send-reminders')->dailyAt('11:00');
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+                $schedule->command('attendance:send-reminders')
+                    ->everyMinute()
+                    ->when(fn () => Schema::hasTable('attendance_settings')
+                        && now()->format('H:i') === substr(AttendanceSetting::get('reminder_notification_time', '11:00:00'), 0, 5));
             });
         }
     }

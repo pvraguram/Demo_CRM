@@ -9,7 +9,7 @@ return [
     ], [
         'key' => 'attendance.my',
         'name' => 'attendance::app.acl.my-attendance',
-        'route' => 'attendance.index',
+        'route' => ['attendance.index', 'attendance.check-in', 'attendance.check-out'],
         'sort' => 0,
     ], [
         'key' => 'attendance.approvals',
@@ -44,12 +44,12 @@ return [
     ], [
         'key' => 'attendance.reports',
         'name' => 'attendance::app.acl.reports',
-        'route' => 'admin.attendance.reports.index',
+        'route' => ['admin.attendance.reports.index', 'admin.attendance.reports.export'],
         'sort' => 3,
     ], [
         'key' => 'attendance.settings',
         'name' => 'attendance::app.acl.settings',
-        'route' => 'admin.attendance.settings.edit',
+        'route' => ['admin.attendance.settings.edit', 'admin.attendance.settings.update'],
         'sort' => 4,
     ],
 ];

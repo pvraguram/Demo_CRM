@@ -46,6 +46,7 @@ class CompanyHolidayDataGrid extends DataGrid
             'label' => trans('attendance::app.admin.holidays.index.datagrid.recurring'),
             'type' => 'boolean',
             'sortable' => true,
+            'closure' => fn ($row) => trans('attendance::app.admin.holidays.index.'.($row->is_recurring_yearly ? 'yes' : 'no')),
         ]);
     }
 

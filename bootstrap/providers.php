@@ -9,6 +9,7 @@ use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attendance\Providers\AttendanceServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\Automation\Providers\WorkflowServiceProvider;
+use Webkul\Business\Providers\BusinessServiceProvider;
 use Webkul\Contact\Providers\ContactServiceProvider;
 use Webkul\Core\Providers\CoreServiceProvider;
 use Webkul\DataGrid\Providers\DataGridServiceProvider;
@@ -47,6 +48,7 @@ return [
     AdminServiceProvider::class,
     AttributeServiceProvider::class,
     AttendanceServiceProvider::class,
+    BusinessServiceProvider::class,
     WorkflowServiceProvider::class,
     ContactServiceProvider::class,
     CoreServiceProvider::class,

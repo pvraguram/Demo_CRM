@@ -1,10 +1,19 @@
 <?php
 
+use Composer\Autoload\ClassLoader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Webkul\Installer\Http\Middleware\CanInstall;
+
+// Load the local package on checkouts that already have their Composer dependencies.
+$vendorDirectory = realpath(__DIR__.'/../vendor');
+$loader = ClassLoader::getRegisteredLoaders()[$vendorDirectory] ?? null;
+
+if ($loader && ! isset($loader->getPrefixesPsr4()['Webkul\\Business\\'])) {
+    $loader->addPsr4('Webkul\\Business\\', __DIR__.'/../packages/Webkul/Business/src');
+}
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

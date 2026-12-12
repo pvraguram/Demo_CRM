@@ -1,0 +1,10 @@
+{
+    "name": "webkul/business",
+    "description": "Business management for Krayin CRM",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Business\\": "src/"
+        }
+    }
+}

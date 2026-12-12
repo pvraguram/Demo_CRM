@@ -5,11 +5,11 @@
 
     <div class="flex flex-col gap-4">
         <!-- Header section -->
-        <div class="flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+        <div class="box-shadow flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-300 bg-white p-4 text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
             <div class="flex flex-col gap-2">
-                <div class="text-xl font-bold dark:text-white">
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">
                     @lang('attendance::app.admin.holidays.index.title')
-                </div>
+                </h1>
             </div>
 
             <div class="flex items-center gap-x-2.5">
@@ -39,84 +39,8 @@
                 :src="route('admin.attendance.holidays.index')"
                 ref="datagrid"
             >
-                <template #body="{
-                    isLoading,
-                    available,
-                    applied,
-                    selectAll,
-                    sort,
-                    performAction
-                }">
-                    <template v-if="isLoading">
-                        <x-admin::shimmer.datagrid.table.body />
-                    </template>
-
-                    <template v-else>
-                        <div
-                            v-for="record in available.records"
-                            class="row grid items-center gap-2.5 border-b px-4 py-4 text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-lg:hidden"
-                            :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
-                        >
-                            <p>@{{ record.date }}</p>
-
-                            <p class="break-words">@{{ record.title }}</p>
-
-                            <p>@{{ record.is_recurring_yearly ? "@lang('attendance::app.admin.holidays.index.yes')" : "@lang('attendance::app.admin.holidays.index.no')" }}</p>
-
-                            <div class="flex justify-end">
-                                <a @click="selectedType=true; editModal(record.actions.find(action => action.index === 'edit')?.url)">
-                                    <span
-                                        :class="record.actions.find(action => action.index === 'edit')?.icon"
-                                        class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
-                                    >
-                                    </span>
-                                </a>
-
-                                <a @click="performAction(record.actions.find(action => action.index === 'delete'))">
-                                    <span
-                                        :class="record.actions.find(action => action.index === 'delete')?.icon"
-                                        class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
-                                    >
-                                    </span>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Mobile Card View -->
-                        <div
-                            class="hidden border-b px-4 py-4 text-black dark:border-gray-800 dark:text-gray-300 max-lg:block"
-                            v-for="record in available.records"
-                        >
-                            <div class="mb-2 flex items-center justify-between">
-                                <div class="flex w-full items-center justify-end" v-if="available.actions.length">
-                                    <a @click="selectedType=true; editModal(record.actions.find(action => action.index === 'edit')?.url)">
-                                        <span
-                                            :class="record.actions.find(action => action.index === 'edit')?.icon"
-                                            class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
-                                        >
-                                        </span>
-                                    </a>
-
-                                    <a @click="performAction(record.actions.find(action => action.index === 'delete'))">
-                                        <span
-                                            :class="record.actions.find(action => action.index === 'delete')?.icon"
-                                            class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
-                                        >
-                                        </span>
-                                    </a>
-                                </div>
-                            </div>
-
-                            <div class="grid gap-2">
-                                <template v-for="column in available.columns">
-                                    <div class="flex flex-wrap items-baseline gap-x-2">
-                                        <span class="text-slate-600 dark:text-gray-300" v-html="column.label + ':'"></span>
-                                        <span class="break-words font-medium text-slate-900 dark:text-white" v-html="record[column.index]"></span>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
+                <template #body="{ isLoading, available, performAction }">
+                    @include('attendance::partials.datagrid-body', ['actionsView' => 'attendance::admin.holidays.actions'])
                 </template>
             </x-admin::datagrid>
 
@@ -130,7 +54,7 @@
                         <x-slot:header>
                             <p class="text-lg font-bold text-gray-800 dark:text-white">
                                 @{{
-                                    selectedType
+                                    holidayId
                                     ? "@lang('attendance::app.admin.holidays.index.edit-title')"
                                     : "@lang('attendance::app.admin.holidays.index.create-title')"
                                 }}
@@ -138,13 +62,8 @@
                         </x-slot>
 
                         <x-slot:content>
-                            <x-admin::form.control-group.control
-                                type="hidden"
-                                name="id"
-                            />
-
                             <x-admin::form.control-group>
-                                <x-admin::form.control-group.label class="required">
+                                <x-admin::form.control-group.label for="date" class="required">
                                     @lang('attendance::app.admin.holidays.index.create.date')
                                 </x-admin::form.control-group.label>
 
@@ -160,7 +79,7 @@
                             </x-admin::form.control-group>
 
                             <x-admin::form.control-group>
-                                <x-admin::form.control-group.label class="required">
+                                <x-admin::form.control-group.label for="title" class="required">
                                     @lang('attendance::app.admin.holidays.index.create.title')
                                 </x-admin::form.control-group.label>
 
@@ -177,13 +96,16 @@
                             </x-admin::form.control-group>
 
                             <x-admin::form.control-group>
-                                <x-admin::form.control-group.control
-                                    type="checkbox"
-                                    id="is_recurring_yearly"
-                                    name="is_recurring_yearly"
-                                    value="1"
-                                    :label="trans('attendance::app.admin.holidays.index.create.recurring')"
-                                />
+                                <x-admin::form.control-group.label for="is_recurring_yearly">
+                                    @lang('attendance::app.admin.holidays.index.create.recurring')
+                                </x-admin::form.control-group.label>
+
+                                <x-admin::form.control-group.control type="select" id="is_recurring_yearly" name="is_recurring_yearly">
+                                    <option value="0">@lang('attendance::app.admin.holidays.index.no')</option>
+                                    <option value="1">@lang('attendance::app.admin.holidays.index.yes')</option>
+                                </x-admin::form.control-group.control>
+
+                                <x-admin::form.control-group.error control-name="is_recurring_yearly" />
                             </x-admin::form.control-group>
                         </x-slot>
 
@@ -208,67 +130,54 @@
                 data() {
                     return {
                         isProcessing: false,
-                        selectedType: false,
+                        holidayId: null,
                     };
-                },
-
-                computed: {
-                    gridsCount() {
-                        let count = this.$refs.datagrid.available.columns.length;
-
-                        if (this.$refs.datagrid.available.actions.length) {
-                            ++count;
-                        }
-
-                        return count;
-                    },
                 },
 
                 methods: {
                     openModal() {
-                        this.selectedType = false;
-
-                        this.$refs.holidayUpdateAndCreateModal.toggle();
+                        this.holidayId = null;
+                        this.$refs.modalForm.resetForm({ values: { is_recurring_yearly: '0' } });
+                        this.$refs.holidayUpdateAndCreateModal.open();
                     },
 
-                    updateOrCreate(params, { resetForm, setErrors }) {
+                    async updateOrCreate(params, { setErrors }) {
                         this.isProcessing = true;
 
-                        this.$axios.post(
-                            params.id
-                                ? "{{ route('admin.attendance.holidays.update', ':id') }}".replace(':id', params.id)
-                                : "{{ route('admin.attendance.holidays.store') }}",
-                            {
-                                ...params,
-                                _method: params.id ? 'put' : 'post',
-                            }
-                        ).then(response => {
-                            this.isProcessing = false;
+                        try {
+                            const { data } = this.holidayId
+                                ? await this.$axios.put(@js(route('admin.attendance.holidays.update', ':id')).replace(':id', this.holidayId), params)
+                                : await this.$axios.post(@js(route('admin.attendance.holidays.store')), params);
 
-                            this.$refs.holidayUpdateAndCreateModal.toggle();
-
-                            this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
-
+                            this.$refs.holidayUpdateAndCreateModal.close();
+                            this.$emitter.emit('add-flash', { type: 'success', message: data.message });
                             this.$refs.datagrid.get();
-
-                            resetForm();
-                        }).catch(error => {
-                            this.isProcessing = false;
-
-                            if (error.response.status === 422) {
+                        } catch (error) {
+                            if (error.response?.status === 422) {
                                 setErrors(error.response.data.errors);
+                            } else {
+                                this.$emitter.emit('add-flash', { type: 'error', message: @js(trans('attendance::app.request-failed')) });
                             }
-                        });
+                        } finally {
+                            this.isProcessing = false;
+                        }
                     },
 
-                    editModal(url) {
-                        this.$axios.get(url)
-                            .then(response => {
-                                this.$refs.modalForm.setValues(response.data.data);
+                    async editModal(url) {
+                        try {
+                            const { data: { data: holiday } } = await this.$axios.get(url);
+                            this.holidayId = holiday.id;
 
-                                this.$refs.holidayUpdateAndCreateModal.toggle();
-                            })
-                            .catch(error => {});
+                            this.$refs.modalForm.resetForm({ values: {
+                                date: holiday.date,
+                                title: holiday.title,
+                                is_recurring_yearly: holiday.is_recurring_yearly ? '1' : '0',
+                            } });
+
+                            this.$refs.holidayUpdateAndCreateModal.open();
+                        } catch {
+                            this.$emitter.emit('add-flash', { type: 'error', message: @js(trans('attendance::app.request-failed')) });
+                        }
                     },
                 },
             });

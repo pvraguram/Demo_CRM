@@ -1,94 +1,115 @@
+@php
+    $label = 'attendance::app.employee.index.';
+    $hasCheckIn = $todayAttendance?->check_in_time !== null;
+@endphp
+
 <x-admin::layouts>
-    <x-slot:title>
-        @lang('attendance::app.employee.index.title')
-    </x-slot>
+    <x-slot:title>@lang($label.'title')</x-slot>
 
     <div class="flex flex-col gap-4">
-        <p class="text-xl font-bold dark:text-white">
-            @lang('attendance::app.employee.index.title')
-        </p>
-
-        @if (session('success'))
-            <div class="rounded border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
-                {{ session('success') }}
+        <div class="box-shadow flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <div>
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">@lang($label.'title')</h1>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ $today->translatedFormat('l, j F Y') }}</p>
             </div>
-        @endif
 
-        @if (session('error'))
-            <div class="rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <div class="rounded border p-6 dark:border-gray-800">
-            @if ($isHoliday || $isWeekend)
-                <p class="dark:text-white">@lang('attendance::app.employee.index.holiday-message')</p>
-            @else
-                @if (! $todayAttendance)
-                    <form method="POST" action="{{ route('attendance.check-in') }}">
-                        @csrf
-                        <button type="submit" class="primary-button">
-                            @lang('attendance::app.employee.index.check-in-btn')
-                        </button>
-                    </form>
-                @elseif (! $todayAttendance->check_out_time)
-                    <p class="mb-3 dark:text-white">
-                        @lang('attendance::app.employee.index.checked-in-at', ['time' => $todayAttendance->check_in_time->format('h:i A')])
-                        @if ($todayAttendance->is_late)
-                            <span class="ml-1 rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300">
-                                @lang('attendance::app.employee.index.late-badge')
-                            </span>
-                        @endif
-                    </p>
-                    <form method="POST" action="{{ route('attendance.check-out') }}">
-                        @csrf
-                        <button type="submit" class="rounded border px-4 py-2 text-sm dark:border-gray-700 dark:text-white">
-                            @lang('attendance::app.employee.index.check-out-btn')
-                        </button>
-                    </form>
-                @else
-                    <p class="dark:text-white">
-                        {{ $todayAttendance->check_in_time->format('h:i A') }} &mdash;
-                        {{ $todayAttendance->check_out_time->format('h:i A') }}
-                    </p>
-                    <p class="dark:text-white">
-                        @lang('attendance::app.employee.index.status-label'):
-                        <strong>{{ ucfirst(str_replace('_', ' ', $todayAttendance->status)) }}</strong>
-                        ({{ ucfirst($todayAttendance->approval_status) }})
-                    </p>
-                @endif
+            @if ($hasCheckIn && ! $todayAttendance->check_out_time)
+                <form method="POST" action="{{ route('attendance.check-out') }}">
+                    @csrf
+                    <button type="submit" class="primary-button">@lang($label.'check-out-btn')</button>
+                </form>
+            @elseif (! $todayAttendance && ! $isDayOff)
+                <form method="POST" action="{{ route('attendance.check-in') }}">
+                    @csrf
+                    <button type="submit" class="primary-button">@lang($label.'check-in-btn')</button>
+                </form>
             @endif
         </div>
 
-        <p class="mt-2 text-md font-semibold dark:text-white">
-            @lang('attendance::app.employee.index.this-month')
-        </p>
+        <section class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <h2 class="mb-3 text-base font-semibold text-gray-800 dark:text-white">@lang($label.'today')</h2>
 
-        <div class="overflow-x-auto rounded border dark:border-gray-800">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-900">
-                    <tr>
-                        <th class="px-4 py-2 text-left dark:text-white">@lang('attendance::app.employee.index.date')</th>
-                        <th class="px-4 py-2 text-left dark:text-white">@lang('attendance::app.employee.index.check-in')</th>
-                        <th class="px-4 py-2 text-left dark:text-white">@lang('attendance::app.employee.index.check-out')</th>
-                        <th class="px-4 py-2 text-left dark:text-white">@lang('attendance::app.employee.index.status')</th>
-                        <th class="px-4 py-2 text-left dark:text-white">@lang('attendance::app.employee.index.approval')</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($monthAttendances as $record)
-                        <tr class="border-t dark:border-gray-800">
-                            <td class="px-4 py-2 dark:text-white">{{ $record->date->format('d-m-Y') }}</td>
-                            <td class="px-4 py-2 dark:text-white">{{ $record->check_in_time ? $record->check_in_time->format('h:i A') : '-' }}</td>
-                            <td class="px-4 py-2 dark:text-white">{{ $record->check_out_time ? $record->check_out_time->format('h:i A') : '-' }}</td>
-                            <td class="px-4 py-2 dark:text-white">{{ ucfirst(str_replace('_', ' ', $record->status)) }}</td>
-                            <td class="px-4 py-2 dark:text-white">{{ ucfirst($record->approval_status) }}</td>
+            @if ($todayAttendance)
+                <dl class="grid grid-cols-2 gap-4 text-sm md:flex">
+                    @foreach ([
+                        'check-in' => $todayAttendance->check_in_time?->format('h:i A'),
+                        'check-out' => $todayAttendance->check_out_time?->format('h:i A'),
+                        'status' => trans('attendance::app.status.'.$todayAttendance->status),
+                        'approval' => trans('attendance::app.approval.'.$todayAttendance->approval_status),
+                    ] as $field => $value)
+                        <div class="flex-1">
+                            <dt class="text-gray-600 dark:text-gray-300">@lang($label.$field)</dt>
+                            <dd class="mt-1 font-semibold text-gray-800 dark:text-white">{{ $value ?? '—' }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                @if ($todayAttendance->approval_reason)
+                    <p v-pre class="mt-3 break-words text-sm text-gray-600 dark:text-gray-300">
+                        <strong>@lang($label.'review-note')</strong>
+                        {{ $todayAttendance->approval_reason }}
+                    </p>
+                @endif
+            @else
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    @lang($label.($isDayOff ? 'holiday-message' : 'no-check-in'))
+                </p>
+            @endif
+        </section>
+
+        <section class="box-shadow overflow-hidden rounded-lg border border-gray-300 bg-white dark:border-gray-800 dark:bg-gray-900">
+            <h2 class="px-4 py-3 text-base font-semibold text-gray-800 dark:text-white">@lang($label.'this-month')</h2>
+
+            <div class="hidden overflow-x-auto md:block">
+                <table class="w-full whitespace-nowrap text-sm text-gray-800 dark:text-gray-300">
+                    <thead class="border-y bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
+                        <tr>
+                            @foreach (['date', 'check-in', 'check-out', 'status', 'approval'] as $column)
+                                <th scope="col" class="px-4 py-3 text-left font-medium">@lang($label.$column)</th>
+                            @endforeach
                         </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-4 py-2 dark:text-white">@lang('attendance::app.employee.index.empty')</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @forelse ($monthAttendances as $record)
+                            <tr class="border-b dark:border-gray-800">
+                                <th scope="row" class="px-4 py-3 text-left font-medium">{{ $record->date->translatedFormat('j M Y') }}</th>
+                                <td class="px-4 py-3">{{ $record->check_in_time?->format('h:i A') ?? '—' }}</td>
+                                <td class="px-4 py-3">{{ $record->check_out_time?->format('h:i A') ?? '—' }}</td>
+                                <td class="px-4 py-3">@lang('attendance::app.status.'.$record->status)</td>
+                                <td class="px-4 py-3">@lang('attendance::app.approval.'.$record->approval_status)</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-4 py-4 text-center">@lang($label.'empty')</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="border-t dark:border-gray-800 md:hidden">
+                @forelse ($monthAttendances as $record)
+                    <article class="border-b p-4 dark:border-gray-800">
+                        <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-white">
+                            {{ $record->date->translatedFormat('j M Y') }}
+                        </h3>
+
+                        <dl class="grid grid-cols-2 gap-3 text-sm">
+                            @foreach ([
+                                'check-in' => $record->check_in_time?->format('h:i A'),
+                                'check-out' => $record->check_out_time?->format('h:i A'),
+                                'status' => trans('attendance::app.status.'.$record->status),
+                                'approval' => trans('attendance::app.approval.'.$record->approval_status),
+                            ] as $field => $value)
+                                <div>
+                                    <dt class="text-gray-600 dark:text-gray-300">@lang($label.$field)</dt>
+                                    <dd class="font-medium text-gray-800 dark:text-white">{{ $value ?? '—' }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </article>
+                @empty
+                    <p class="p-4 text-center text-sm text-gray-600 dark:text-gray-300">@lang($label.'empty')</p>
+                @endforelse
+            </div>
+        </section>
     </div>
 </x-admin::layouts>

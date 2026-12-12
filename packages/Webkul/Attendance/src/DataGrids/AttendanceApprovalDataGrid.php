@@ -3,6 +3,7 @@
 namespace Webkul\Attendance\DataGrids;
 
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 
@@ -13,7 +14,7 @@ class AttendanceApprovalDataGrid extends DataGrid
         $queryBuilder = DB::table('attendances')
             ->leftJoin('users', 'users.id', '=', 'attendances.user_id')
             ->addSelect(
-                'attendances.id',
+                'attendances.id as id',
                 'users.name as employee_name',
                 'attendances.date',
                 'attendances.check_in_time',
@@ -54,6 +55,7 @@ class AttendanceApprovalDataGrid extends DataGrid
             'label' => trans('attendance::app.admin.approvals.index.datagrid.check-in'),
             'type' => 'string',
             'sortable' => true,
+            'closure' => fn ($row) => $row->check_in_time ? Carbon::parse($row->check_in_time)->format('h:i A') : null,
         ]);
 
         $this->addColumn([
@@ -61,6 +63,7 @@ class AttendanceApprovalDataGrid extends DataGrid
             'label' => trans('attendance::app.admin.approvals.index.datagrid.check-out'),
             'type' => 'string',
             'sortable' => true,
+            'closure' => fn ($row) => $row->check_out_time ? Carbon::parse($row->check_out_time)->format('h:i A') : null,
         ]);
 
         $this->addColumn([
@@ -69,6 +72,7 @@ class AttendanceApprovalDataGrid extends DataGrid
             'type' => 'string',
             'filterable' => true,
             'sortable' => true,
+            'closure' => fn ($row) => trans('attendance::app.status.'.$row->status),
         ]);
     }
 
@@ -83,11 +87,15 @@ class AttendanceApprovalDataGrid extends DataGrid
                 'url' => fn ($row) => route('admin.attendance.approvals.approve', $row->id),
             ]);
 
-            // NOTE: Reject needs a mandatory text reason, which a plain
-            // DataGrid row action (no input field) can't collect. This is
-            // kept as a separate inline form in the Blade view below rather
-            // than a DataGrid action, until we confirm Krayin's modal
-            // component name to build a proper "reject with reason" dialog.
+            foreach (['reject' => 'icon-cross-large', 'override' => 'icon-edit'] as $action => $icon) {
+                $this->addAction([
+                    'index' => $action,
+                    'icon' => $icon,
+                    'title' => trans('attendance::app.admin.approvals.index.datagrid.'.$action),
+                    'method' => 'POST',
+                    'url' => fn ($row) => route('admin.attendance.approvals.'.$action, $row->id),
+                ]);
+            }
         }
     }
 }

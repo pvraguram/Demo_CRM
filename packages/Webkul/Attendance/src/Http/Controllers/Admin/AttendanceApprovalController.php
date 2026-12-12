@@ -20,13 +20,14 @@ class AttendanceApprovalController extends Controller
         return view('attendance::admin.approvals.index');
     }
 
-    public function approve(Request $request, int $id): JsonResponse
+    public function approve(int $id): JsonResponse
     {
         $attendance = Attendance::findOrFail($id);
 
         $attendance->update([
             'approval_status' => 'approved',
             'approved_by' => auth()->id(),
+            'approval_reason' => null,
         ]);
 
         return new JsonResponse([

@@ -1,56 +1,46 @@
 <x-admin::layouts>
-    <x-slot:title>
-        @lang('attendance::app.admin.settings.title')
-    </x-slot>
+    <x-slot:title>@lang('attendance::app.admin.settings.title')</x-slot>
 
     <div class="flex flex-col gap-4">
-        <p class="text-xl font-bold dark:text-white">
-            @lang('attendance::app.admin.settings.title')
-        </p>
+        <div class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <h1 class="text-xl font-bold text-gray-800 dark:text-white">@lang('attendance::app.admin.settings.title')</h1>
+        </div>
 
-        <form method="POST" action="{{ route('admin.attendance.settings.update') }}" class="flex flex-col gap-4">
+        <form method="POST" action="{{ route('admin.attendance.settings.update') }}" class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
             @csrf
             @method('PUT')
 
-            <x-admin::form.control-group>
-                <x-admin::form.control-group.label class="required">
-                    @lang('attendance::app.admin.settings.late-cutoff')
-                </x-admin::form.control-group.label>
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">
+                @lang('attendance::app.admin.settings.timezone', ['timezone' => config('app.timezone')])
+            </p>
 
-                <x-admin::form.control-group.control
-                    type="time"
-                    id="late_cutoff_time"
-                    name="late_cutoff_time"
-                    rules="required"
-                    :value="substr($cutoff, 0, 5)"
-                    :label="trans('attendance::app.admin.settings.late-cutoff')"
-                />
+            <div class="grid gap-4 md:grid-cols-2">
+                @foreach ([
+                    'late_cutoff_time' => ['late-cutoff', $cutoff],
+                    'reminder_notification_time' => ['reminder-time', $reminderTime],
+                ] as $name => [$label, $value])
+                    <x-admin::form.control-group>
+                        <x-admin::form.control-group.label :for="$name" class="required">
+                            @lang('attendance::app.admin.settings.'.$label)
+                        </x-admin::form.control-group.label>
 
-                <x-admin::form.control-group.error control-name="late_cutoff_time" />
-            </x-admin::form.control-group>
+                        <input
+                            type="time"
+                            id="{{ $name }}"
+                            name="{{ $name }}"
+                            value="{{ is_string(old($name)) ? old($name) : substr($value, 0, 5) }}"
+                            required
+                            class="w-full rounded border border-gray-300 px-2.5 py-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        >
 
-            <x-admin::form.control-group>
-                <x-admin::form.control-group.label class="required">
-                    @lang('attendance::app.admin.settings.reminder-time')
-                </x-admin::form.control-group.label>
-
-                <x-admin::form.control-group.control
-                    type="time"
-                    id="reminder_notification_time"
-                    name="reminder_notification_time"
-                    rules="required"
-                    :value="substr($reminderTime, 0, 5)"
-                    :label="trans('attendance::app.admin.settings.reminder-time')"
-                />
-
-                <x-admin::form.control-group.error control-name="reminder_notification_time" />
-            </x-admin::form.control-group>
-
-            <div>
-                <button type="submit" class="primary-button">
-                    @lang('attendance::app.admin.settings.save-btn')
-                </button>
+                        @error($name)
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </x-admin::form.control-group>
+                @endforeach
             </div>
+
+            <button type="submit" class="primary-button">@lang('attendance::app.admin.settings.save-btn')</button>
         </form>
     </div>
 </x-admin::layouts>

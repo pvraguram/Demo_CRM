@@ -6,7 +6,7 @@ use Webkul\Attendance\Http\Controllers\Admin\AttendanceReportController;
 use Webkul\Attendance\Http\Controllers\Admin\AttendanceSettingController;
 use Webkul\Attendance\Http\Controllers\Admin\CompanyHolidayController;
 
-Route::group(['middleware' => ['web', 'admin_locale', 'user'], 'prefix' => 'admin/attendance'], function () {
+Route::group(['middleware' => ['web', 'admin_locale', 'user'], 'prefix' => trim(env('APP_ADMIN_PATH', 'admin'), '/').'/attendance'], function () {
     Route::get('approvals', [AttendanceApprovalController::class, 'index'])->name('admin.attendance.approvals.index');
     Route::post('approvals/{id}/approve', [AttendanceApprovalController::class, 'approve'])->name('admin.attendance.approvals.approve');
     Route::post('approvals/{id}/reject', [AttendanceApprovalController::class, 'reject'])->name('admin.attendance.approvals.reject');

@@ -4,6 +4,7 @@ namespace Webkul\Attendance\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Webkul\Attendance\Models\AttendanceSetting;
 
 class AttendanceSettingController extends Controller
@@ -18,14 +19,16 @@ class AttendanceSettingController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'late_cutoff_time' => 'required|date_format:H:i',
             'reminder_notification_time' => 'required|date_format:H:i',
         ]);
 
-        AttendanceSetting::set('late_cutoff_time', $request->input('late_cutoff_time').':00');
-        AttendanceSetting::set('reminder_notification_time', $request->input('reminder_notification_time').':00');
+        DB::transaction(function () use ($data) {
+            AttendanceSetting::set('late_cutoff_time', $data['late_cutoff_time'].':00');
+            AttendanceSetting::set('reminder_notification_time', $data['reminder_notification_time'].':00');
+        }, 3);
 
-        return back()->with('success', 'Attendance settings updated.');
+        return back()->with('success', trans('attendance::app.admin.settings.saved'));
     }
 }

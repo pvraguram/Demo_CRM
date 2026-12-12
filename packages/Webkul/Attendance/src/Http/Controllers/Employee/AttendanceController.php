@@ -2,115 +2,92 @@
 
 namespace Webkul\Attendance\Http\Controllers\Employee;
 
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use Webkul\Attendance\Models\Attendance;
 use Webkul\Attendance\Models\AttendanceSetting;
 use Webkul\Attendance\Models\CompanyHoliday;
 
 class AttendanceController extends Controller
 {
-    /**
-     * Shows today's status (or the Check In button) plus this month's history.
-     * The Check In button is hidden automatically on holidays/weekends.
-     */
-    public function index()
+    public function index(): View
     {
-        $today = Carbon::today();
+        $today = now()->startOfDay();
+        $userId = Auth::guard('user')->id();
 
-        $isHoliday = CompanyHoliday::isHoliday($today);
-        $isWeekend = $today->isWeekend();
-
-        $todayAttendance = Attendance::where('user_id', Auth::id())
-            ->whereDate('date', $today)
-            ->first();
-
-        $monthAttendances = Attendance::where('user_id', Auth::id())
+        $monthAttendances = Attendance::where('user_id', $userId)
             ->forMonth($today->year, $today->month)
             ->orderByDesc('date')
             ->get();
 
         return view('attendance::employee.index', [
-            'isHoliday' => $isHoliday,
-            'isWeekend' => $isWeekend,
-            'todayAttendance' => $todayAttendance,
+            'today' => $today,
+            'isDayOff' => $today->isWeekend() || CompanyHoliday::isHoliday($today),
+            'todayAttendance' => $monthAttendances->first(fn (Attendance $record) => $record->date->isSameDay($today)),
             'monthAttendances' => $monthAttendances,
         ]);
     }
 
-    /**
-     * Marks check-in for the logged-in employee, once per day.
-     * Status is auto-calculated against the configurable late cutoff.
-     */
-    public function checkIn(Request $request)
+    public function checkIn(): RedirectResponse
     {
-        $today = Carbon::today();
+        $now = now();
+        $date = $now->toDateString();
 
-        if (CompanyHoliday::isHoliday($today) || $today->isWeekend()) {
-            return back()->with('error', 'Attendance cannot be marked on a holiday or weekend.');
+        if ($now->isWeekend() || CompanyHoliday::isHoliday($now)) {
+            return back()->with('error', trans('attendance::app.employee.index.holiday-message'));
         }
-
-        $existing = Attendance::where('user_id', Auth::id())
-            ->whereDate('date', $today)
-            ->first();
-
-        if ($existing) {
-            return back()->with('error', 'You have already checked in today.');
-        }
-
-        $now = Carbon::now();
 
         $cutoff = AttendanceSetting::get('late_cutoff_time', '09:30:00');
-        $cutoffTime = Carbon::createFromTimeString($cutoff);
-        $isLate = $now->format('H:i:s') > $cutoffTime->format('H:i:s');
+        $isLate = $now->format('H:i:s') > $cutoff;
 
-        // The DB-level unique(user_id, date) constraint is the real safety
-        // net here — if two requests race, only one insert will succeed.
-        Attendance::create([
-            'user_id' => Auth::id(),
-            'date' => $today,
-            'check_in_time' => $now,
-            'status' => $isLate ? 'late' : 'present',
-            'is_late' => $isLate,
-            'approval_status' => 'pending',
-        ]);
+        $attendance = Attendance::whereDate('date', $date)->firstOrCreate(
+            ['user_id' => Auth::guard('user')->id()],
+            [
+                'date' => $date,
+                'check_in_time' => $now,
+                'status' => $isLate ? 'late' : 'present',
+                'is_late' => $isLate,
+                'approval_status' => 'pending',
+            ],
+        );
 
-        return back()->with('success', 'Checked in successfully at '.$now->format('h:i A').'.');
+        if (! $attendance->wasRecentlyCreated) {
+            return back()->with('error', trans('attendance::app.employee.index.already-recorded'));
+        }
+
+        return back()->with('success', trans('attendance::app.employee.index.checked-in-at', ['time' => $now->format('h:i A')]));
     }
 
-    /**
-     * Marks check-out for the logged-in employee's existing attendance record.
-     * Demotes status to half_day if fewer than 4 hours were worked —
-     * adjust the threshold below to whatever your client actually wants.
-     */
-    public function checkOut(Request $request)
+    public function checkOut(): RedirectResponse
     {
-        $today = Carbon::today();
+        $now = now();
 
-        $attendance = Attendance::where('user_id', Auth::id())
-            ->whereDate('date', $today)
-            ->first();
+        return DB::transaction(function () use ($now) {
+            $attendance = Attendance::where('user_id', Auth::guard('user')->id())
+                ->whereDate('date', $now->toDateString())
+                ->lockForUpdate()
+                ->first();
 
-        if (! $attendance) {
-            return back()->with('error', 'You have not checked in today yet.');
-        }
+            if (! $attendance?->check_in_time) {
+                return back()->with('error', trans('attendance::app.employee.index.no-check-in'));
+            }
 
-        if ($attendance->check_out_time) {
-            return back()->with('error', 'You have already checked out today.');
-        }
+            if ($attendance->check_out_time) {
+                return back()->with('error', trans('attendance::app.employee.index.already-checked-out'));
+            }
 
-        $attendance->check_out_time = Carbon::now();
+            $attendance->check_out_time = $now;
 
-        $hoursWorked = $attendance->check_in_time->diffInHours($attendance->check_out_time);
+            if ($attendance->check_in_time->diffInHours($now) < 4) {
+                $attendance->status = 'half_day';
+            }
 
-        if ($hoursWorked < 4) {
-            $attendance->status = 'half_day';
-        }
+            $attendance->save();
 
-        $attendance->save();
-
-        return back()->with('success', 'Checked out successfully at '.$attendance->check_out_time->format('h:i A').'.');
+            return back()->with('success', trans('attendance::app.employee.index.checked-out-at', ['time' => $now->format('h:i A')]));
+        }, 3);
     }
 }

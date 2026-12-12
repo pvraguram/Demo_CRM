@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Businesses',
+    'menu-info' => 'Manage businesses and staff assignments.',
+    'setup-note' => 'These assignments are used for business setup. CRM records still follow existing Krayin permissions.',
+    'name' => 'Business name',
+    'add' => 'Add business',
+    'edit' => 'Edit business',
+    'save' => 'Save business',
+    'back' => 'Back to businesses',
+    'members' => 'Staff members',
+    'status' => 'Status',
+    'actions' => 'Actions',
+    'active' => 'Active',
+    'archived' => 'Archived',
+    'archive' => 'Archive',
+    'restore' => 'Restore',
+    'empty' => 'No businesses have been added.',
+    'no-users' => 'No staff accounts are available.',
+    'created' => 'Business added. You can now assign staff.',
+    'updated' => 'Business updated.',
+    'archived-success' => 'Business archived. Staff assignments are retained.',
+    'restored' => 'Business restored.',
+];

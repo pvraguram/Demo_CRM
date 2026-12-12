@@ -12,24 +12,17 @@ class AttendanceReminderNotification extends Notification
 
     public function via($notifiable): array
     {
-        return ['mail', 'database'];
+        return [AttendanceReminderChannel::class, 'mail'];
     }
 
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Reminder: Mark Your Attendance Today')
+            ->subject(trans('attendance::app.reminder.title'))
             ->greeting('Hi '.$notifiable->name.',')
-            ->line('We noticed you have not marked your attendance for today yet.')
+            ->line(trans('attendance::app.reminder.description'))
             ->line('Please log in to the CRM and check in as soon as possible.')
-            ->action('Mark Attendance', url('/attendance'))
+            ->action('Mark Attendance', route('attendance.index'))
             ->line('Thank you!');
-    }
-
-    public function toArray($notifiable): array
-    {
-        return [
-            'message' => 'You have not marked your attendance today.',
-        ];
     }
 }

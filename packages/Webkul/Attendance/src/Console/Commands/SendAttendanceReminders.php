@@ -27,7 +27,7 @@ class SendAttendanceReminders extends Command
 
         $markedUserIds = Attendance::whereDate('date', $today)->pluck('user_id');
 
-        $usersToRemind = User::whereNotIn('id', $markedUserIds)->get();
+        $usersToRemind = User::where('status', true)->whereNotIn('id', $markedUserIds)->get();
 
         foreach ($usersToRemind as $user) {
             $user->notify(new AttendanceReminderNotification);

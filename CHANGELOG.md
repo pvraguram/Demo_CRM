@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
+* [feature] Added business settings for creating, renaming, archiving, and restoring businesses and assigning staff.
+
 * [feature] Added a standalone Meta Ads integration package (`packages/Webkul/MetaAds`) with signed `leadgen` webhooks, Graph API backfill sync, form field mapping, overnight lead queuing, and attendance-aware round-robin routing.
 
 * [enhancement] Replaced user-facing Krayin branding with CRM across logos, authentication pages, footer defaults, and the Help & Resources page.
@@ -15,6 +17,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 * [fixed] Fixed the attendance pages using the Krayin admin layout, admin middleware, and sidebar menu.
 
 * [fixed] Fixed logging in failing when Attendance submenu items omitted their icon class.
+
+* [enhancement] Refreshed the attendance pages with Krayin's admin styling, responsive history and reports, and clear record actions.
+
+* [fixed] Fixed attendance check-in retries, missing check-in times, holiday editing, reminder scheduling, and fresh MySQL installation.
 
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
 
